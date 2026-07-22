@@ -1,0 +1,195 @@
+<div class="app-shell" [class.dark]="darkMode()">
+  <aside class="sidebar" [class.open]="mobileMenu()">
+    <div class="brand">
+      <div class="brand-mark"><span></span><span></span><span></span></div>
+      <strong>Party<span>Hub</span></strong>
+    </div>
+
+    <button class="create-button" (click)="notify('Vamos criar um evento incrível!')">
+      <mat-icon>add</mat-icon> Criar evento
+    </button>
+
+    <nav aria-label="Navegação principal">
+      <p class="nav-label">MENU</p>
+      @for (item of navigation; track item.label) {
+        <button class="nav-item" [class.active]="activeNav() === item.label" (click)="navigate(item.label)">
+          <mat-icon>{{ item.icon }}</mat-icon>
+          <span>{{ item.label }}</span>
+          @if (item.count) { <span class="nav-count">{{ item.count }}</span> }
+        </button>
+      }
+      <p class="nav-label tools-label">SEU EVENTO</p>
+      @for (item of tools; track item.label) {
+        <button class="nav-item" (click)="navigate(item.label)">
+          <mat-icon>{{ item.icon }}</mat-icon><span>{{ item.label }}</span>
+        </button>
+      }
+    </nav>
+
+    <div class="upgrade-card">
+      <div class="upgrade-icon"><mat-icon>auto_awesome</mat-icon></div>
+      <strong>Vire Party Pro</strong>
+      <p>Eventos ilimitados e muito mais.</p>
+      <button (click)="notify('Party Pro em breve!')">Conhecer o Pro</button>
+    </div>
+
+    <button class="profile-mini" (click)="navigate('Perfil')">
+      <img src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=96&h=96&fit=crop" alt="Foto de Bia Martins">
+      <span><strong>Bia Martins</strong><small>&#64;biamartins</small></span>
+      <mat-icon>more_horiz</mat-icon>
+    </button>
+  </aside>
+
+  @if (mobileMenu()) { <button class="backdrop" aria-label="Fechar menu" (click)="mobileMenu.set(false)"></button> }
+
+  <main>
+    <header class="topbar">
+      <button class="icon-button menu-button" aria-label="Abrir menu" (click)="mobileMenu.set(true)"><mat-icon>menu</mat-icon></button>
+      <label class="search">
+        <mat-icon>search</mat-icon>
+        <input type="search" placeholder="Buscar eventos, amigos, cidades..." [ngModel]="searchTerm()" (ngModelChange)="searchTerm.set($event)">
+        <kbd>⌘ K</kbd>
+      </label>
+      <div class="top-actions">
+        <button class="icon-button" aria-label="Alternar tema" (click)="toggleTheme()"><mat-icon>{{ darkMode() ? 'light_mode' : 'dark_mode' }}</mat-icon></button>
+        <button class="icon-button notification" aria-label="Notificações" (click)="notify('Você tem 3 novas notificações')"><mat-icon>notifications</mat-icon><i></i></button>
+        <img class="top-avatar" src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=96&h=96&fit=crop" alt="Bia Martins">
+      </div>
+    </header>
+
+    <div class="content">
+      <section class="welcome-row">
+        <div>
+          <p class="eyebrow">SEGUNDA-FEIRA, 13 DE JULHO</p>
+          <h1>Oi, Bia! <span>👋</span></h1>
+          <p>Seu próximo rolê está chegando. Bora deixar tudo pronto?</p>
+        </div>
+        <div class="online-friends">
+          <span class="online-copy"><b><i></i> 8 amigos</b><small>online agora</small></span>
+          <div class="avatar-stack">
+            @for (person of people; track person.id) { <img [src]="person.avatar" [alt]="person.nome"> }
+            <span>+4</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="stats-grid" aria-label="Resumo">
+        <article class="stat-card purple">
+          <span class="stat-icon"><mat-icon>calendar_month</mat-icon></span>
+          <div><strong>3</strong><p>Próximos eventos</p><small><mat-icon>trending_up</mat-icon> 1 novo esta semana</small></div>
+          <button aria-label="Ver eventos" (click)="navigate('Meus eventos')"><mat-icon>arrow_forward</mat-icon></button>
+        </article>
+        <article class="stat-card coral">
+          <span class="stat-icon"><mat-icon>mail</mat-icon></span>
+          <div><strong>4</strong><p>Convites pendentes</p><small>Esperando sua resposta</small></div>
+          <button aria-label="Ver convites" (click)="navigate('Convites')"><mat-icon>arrow_forward</mat-icon></button>
+        </article>
+        <article class="stat-card mint">
+          <span class="stat-icon"><mat-icon>account_balance_wallet</mat-icon></span>
+          <div><strong>{{ arrecadado() | currency:'BRL':'symbol':'1.0-0':'pt-BR' }}</strong><p>Total arrecadado</p><small><mat-icon>trending_up</mat-icon> +R$ 480 este mês</small></div>
+          <button aria-label="Ver vaquinha" (click)="navigate('Vaquinha')"><mat-icon>arrow_forward</mat-icon></button>
+        </article>
+      </section>
+
+      <section class="section-block events-section">
+        <div class="section-title">
+          <div><p class="eyebrow">NA SUA AGENDA</p><h2>Próximos eventos</h2></div>
+          <button class="text-button" (click)="navigate('Meus eventos')">Ver todos <mat-icon>arrow_forward</mat-icon></button>
+        </div>
+        <div class="event-grid">
+          @for (event of filteredEvents(); track event.id) {
+            <article class="event-card">
+              <div class="event-image" [style.background-image]="'linear-gradient(180deg, transparent 35%, rgba(16,10,32,.82)), url(' + event.imagem + ')'">
+                <span class="event-category">{{ event.categoria }}</span>
+                <button class="favorite" aria-label="Favoritar" (click)="notify('Evento salvo nos favoritos!')"><mat-icon>favorite</mat-icon></button>
+                <div class="event-overlay"><strong>{{ event.nome }}</strong><span><mat-icon>location_on</mat-icon>{{ event.local }}</span></div>
+              </div>
+              <div class="event-info">
+                <div class="date-block"><strong>{{ event.data.split(' ')[0] }}</strong><span>{{ event.data.split(' ')[1] }}</span></div>
+                <div class="event-time"><strong>{{ event.horario }}</strong><span>{{ event.destaque || 'Vagas disponíveis' }}</span></div>
+                <div class="mini-stack">
+                  @for (person of event.participantes; track person.id) { <img [src]="person.avatar" [alt]="person.nome"> }
+                  @if (event.vagas) { <span>+{{ event.vagas }}</span> }
+                </div>
+              </div>
+            </article>
+          } @empty {
+            <div class="empty-state"><mat-icon>search_off</mat-icon><p>Nenhum rolê encontrado. Tente outra busca.</p></div>
+          }
+        </div>
+      </section>
+
+      <div class="dashboard-grid">
+        <section class="panel checklist-panel">
+          <div class="panel-heading">
+            <span class="heading-icon purple-bg"><mat-icon>checklist</mat-icon></span>
+            <div><p>CHECKLIST</p><h3>Sunset da Galera</h3></div>
+            <span class="panel-count">{{ completedTasks() }}/{{ tasks().length }}</span>
+          </div>
+          <div class="task-progress"><span [style.width.%]="(completedTasks() / tasks().length) * 100"></span></div>
+          <div class="task-list">
+            @for (task of tasks(); track task.id) {
+              <label class="task" [class.done]="task.concluido">
+                <input type="checkbox" [checked]="task.concluido" (change)="toggleTask(task.id)">
+                <span class="custom-check"><mat-icon>check</mat-icon></span>
+                <span class="task-copy"><strong>{{ task.titulo }}</strong><small>{{ task.responsavel }}</small></span>
+                <span class="responsible">{{ task.responsavel.charAt(0) }}</span>
+              </label>
+            }
+          </div>
+          <form class="add-task" (submit)="$event.preventDefault(); addTask()">
+            <input placeholder="Adicionar nova tarefa..." [ngModel]="taskDraft()" (ngModelChange)="taskDraft.set($event)" name="task">
+            <button aria-label="Adicionar tarefa"><mat-icon>add</mat-icon></button>
+          </form>
+        </section>
+
+        <section class="panel fund-panel">
+          <div class="panel-heading">
+            <span class="heading-icon mint-bg"><mat-icon>account_balance_wallet</mat-icon></span>
+            <div><p>VAQUINHA</p><h3>Sunset da Galera</h3></div>
+            <button class="more-button" aria-label="Mais opções"><mat-icon>more_horiz</mat-icon></button>
+          </div>
+          <div class="fund-values"><div><small>ARRECADADO</small><strong>{{ arrecadado() | currency:'BRL':'symbol':'1.0-0':'pt-BR' }}</strong></div><div><small>META</small><strong>{{ meta | currency:'BRL':'symbol':'1.0-0':'pt-BR' }}</strong></div></div>
+          <div class="fund-progress"><span [style.width.%]="progress()"></span><i [style.left.%]="progress()">{{ progress() }}%</i></div>
+          <div class="fund-footer">
+            <div class="contributors"><div class="mini-stack">@for (person of people.slice(0, 3); track person.id) { <img [src]="person.avatar" [alt]="person.nome"> }</div><span><strong>18 pessoas</strong><small>já contribuíram</small></span></div>
+            <button class="primary-small" (click)="contribute()">Contribuir</button>
+          </div>
+        </section>
+
+        <section class="panel playlist-panel">
+          <div class="panel-heading">
+            <span class="heading-icon coral-bg"><mat-icon>music_note</mat-icon></span>
+            <div><p>PLAYLIST COLABORATIVA</p><h3>As mais votadas</h3></div>
+            <button class="text-button" (click)="navigate('Playlist')">Ver ranking</button>
+          </div>
+          <div class="song-list">
+            @for (song of songs(); track song.id; let i = $index) {
+              <div class="song">
+                <span class="rank">{{ i + 1 }}</span><img [src]="song.capa" [alt]="song.titulo">
+                <span class="song-copy"><strong>{{ song.titulo }}</strong><small>{{ song.artista }}</small></span>
+                <button [class.voted]="song.votada" (click)="vote(song.id)" [attr.aria-label]="'Votar em ' + song.titulo"><mat-icon>keyboard_arrow_up</mat-icon><span>{{ song.votos }}</span></button>
+              </div>
+            }
+          </div>
+          <button class="suggest-button" (click)="notify('Sua sugestão de música foi aberta!')"><mat-icon>add</mat-icon> Sugerir uma música</button>
+        </section>
+      </div>
+
+      <section class="invite-banner">
+        <div class="invite-icon"><mat-icon>celebration</mat-icon></div>
+        <div><strong>Convide a galera para o PartyHub</strong><p>Quanto mais amigos, melhor a festa. Compartilhe seu link exclusivo.</p></div>
+        <div class="invite-link"><span>partyhub.com/biamartins</span><button (click)="notify('Link copiado!')"><mat-icon>content_copy</mat-icon> Copiar</button></div>
+      </section>
+    </div>
+  </main>
+
+  @if (toast()) { <div class="toast"><mat-icon>check_circle</mat-icon>{{ toast() }}</div> }
+
+  <nav class="mobile-nav" aria-label="Navegação mobile">
+    @for (item of navigation.slice(0, 4); track item.label) {
+      <button [class.active]="activeNav() === item.label" (click)="navigate(item.label)"><mat-icon>{{ item.icon }}</mat-icon><span>{{ item.label.split(' ')[0] }}</span></button>
+    }
+    <button class="mobile-create" (click)="notify('Vamos criar um evento!')"><mat-icon>add</mat-icon></button>
+  </nav>
+</div>
